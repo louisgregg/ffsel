@@ -1,0 +1,16 @@
+[package]
+name = "ffsel"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Select and launch a firefox profile from the terminal"
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["firefox", "profile", "fuzzy", "launcher", "cli"]
+categories = ["command-line-utilities"]
+repository = "https://github.com/louisgregg/ffsel"
+
+[dependencies]
+lazy_static = "1.5.1"
+regex = "1.13.2"
+skim = { version = "5.9.0", default-features = false }
