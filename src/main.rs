@@ -2,6 +2,7 @@ use std::path::PathBuf;
 use std::process::{Command, ExitCode, Stdio};
 use std::{env, fs};
 
+use clap::Parser;
 use lazy_static::lazy_static;
 use regex::Regex;
 use skim::prelude::{
@@ -70,9 +71,13 @@ fn get_user_selection(profile_names: Vec<String>) -> Result<Option<String>, Stri
     }
 }
 
-fn run_firefox_with_profile(profile_name: &str) -> Result<u32, std::io::Error> {
+fn run_firefox_with_profile(
+    profile_name: &str,
+    user_specified_firefox_args: &Vec<String>,
+) -> Result<u32, std::io::Error> {
     let firefox_binary: String = "firefox".to_string();
-    let firefox_args: Vec<&str> = vec!["--new-instance", "-P", profile_name];
+    let mut firefox_args: Vec<&str> = vec!["--new-instance", "-P", profile_name];
+    firefox_args.extend(user_specified_firefox_args.iter().map(|x| x.as_str()));
     println!("Executing {} with args {:?}", firefox_binary, firefox_args);
     let child = Command::new(&firefox_binary)
         .args(&firefox_args)
@@ -83,7 +88,16 @@ fn run_firefox_with_profile(profile_name: &str) -> Result<u32, std::io::Error> {
     Ok(child.id())
 }
 
+#[derive(Parser)]
+#[command(version, about, long_about = None)]
+struct Cli {
+    #[arg(trailing_var_arg = true)]
+    firefox_args: Vec<String>,
+}
+
 fn main() -> ExitCode {
+    let cli = Cli::parse();
+
     let vector_of_profile_names: Vec<String> = match get_firefox_profiles() {
         Ok(profile_names) if !profile_names.is_empty() => profile_names,
         Ok(_) => {
@@ -103,7 +117,7 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match run_firefox_with_profile(&selected_profile) {
+    match run_firefox_with_profile(&selected_profile, &cli.firefox_args) {
         Ok(pid) => {
             eprintln!("started firefox profile {selected_profile} with PID {pid}");
             return ExitCode::SUCCESS;
