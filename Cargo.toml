@@ -2,7 +2,7 @@
 name = "ffsel"
 version = "0.2.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.100.1"
 description = "Select and launch a firefox profile from the terminal"
 license = "Apache-2.0"
 readme = "README.md"
